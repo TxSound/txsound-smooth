@@ -1,0 +1,208 @@
+{
+ "modules": {
+  "smooth": {
+   "title": "TxSound Smooth",
+   "summary": "Supresor dinámico de resonancias: atenúa lo que sobresale solo mientras sobresale."
+  }
+ },
+ "params": {
+  "intro": {
+   "title": "TxSound Smooth",
+   "what": "Supresor dinámico de resonancias. En cada instante compara cada zona del espectro con lo que la rodea; lo que sobresale demasiado (una resonancia, un pitido, una zona áspera) se atenúa solo mientras sobresale. Cuando deja de sobresalir, la señal pasa intacta.",
+   "why": "Una EQ quita siempre lo mismo; las resonancias de una voz, una guitarra o unos platos cambian con cada nota, cada vocal o cada golpe. Smooth actúa como un compresor por frecuencia: solo trabaja donde y cuando hace falta.\n\nFlujo recomendado:\n1. Pon la zona donde está el problema (bordes azules del espectro, o los mandos de Zona).\n2. Sube la profundidad hasta que el problema desaparezca, mirando la curva naranja.\n3. Activa la escucha delta: debería sonar a pitidos y zumbidos estrechos, no a la fuente entera.\n4. Ajusta la selectividad (qué cuenta como resonancia) y la nitidez (qué anchura tiene).\n5. Si quieres que trabaje más en una zona concreta, sube ese nodo de la curva de énfasis.\n\nPestaña Asistente: analiza la toma y propone un ajuste, o te pone a prueba (modo alumno). Pestaña Analizador: mide cómo se comporta el plugin con señales de prueba.",
+   "advanced": "Motor STFT: FFT de 2048 puntos a 44,1/48 kHz (4096 a 88,2/96 kHz), ventana raíz de Hann y salto de 1/8 (un análisis cada 5,3 ms a 48 kHz). Latencia fija de 2048 muestras (42,7 ms a 48 kHz), comunicada al host: Nuendo la compensa. Con profundidad 0 o mezcla 0 % la salida es la entrada retrasada, sin coloración (nulo por debajo de −130 dB)."
+  },
+  "presets": {
+   "title": "Presets",
+   "what": "Ajustes de partida para fuentes típicas. Cada uno explica por qué está puesto así.",
+   "why": "Úsalos como punto de partida y afina escuchando con la escucha delta. Al elegir un preset, los mandos que no menciona vuelven a su valor por defecto."
+  },
+  "licence": {
+   "title": "Licencia",
+   "what": "Muestra el ID de este equipo y permite pegar o cargar la licencia de TxSound.",
+   "why": "Sin licencia, el plugin funciona entero pero cada 10 segundos mete un ruido breve (modo demo)."
+  },
+  "tab_process": {
+   "title": "Proceso",
+   "what": "Vista de trabajo: espectro, curva de atenuación, curva de énfasis y mandos.",
+   "why": "Es donde se ajusta el plugin a mano. La ayuda de cada control aparece en este panel al pasar el ratón."
+  },
+  "tab_assistant": {
+   "title": "Asistente",
+   "what": "Analiza una toma (capturada o de archivo), propone un ajuste y comprueba por simulación que funciona.",
+   "why": "Sirve para aprender qué hay que mirar: dónde están las resonancias, si son fijas o móviles, y por qué cada mando va donde va. En modo alumno, oculta la respuesta hasta que tú hayas propuesto la tuya."
+  },
+  "tab_analyser": {
+   "title": "Analizador",
+   "what": "Mide el plugin con señales de prueba internas: respuesta en frecuencia y fase, armónicos, transferencia y dinámica.",
+   "why": "Un supresor de resonancias es un proceso que depende de la señal: con un barrido de un tono puro, todo el tono «sobresale» de su entorno, así que la respuesta muestra la atenuación máxima dentro de la zona. Compáralo con la profundidad y la zona. En la pestaña Dinámica se ve el ataque y el release reales."
+  },
+  "spectrum": {
+   "title": "Espectro y atenuación",
+   "what": "Gris: espectro de entrada. Cian: espectro de salida. Naranja, colgando de arriba: lo que Smooth está quitando ahora en cada frecuencia (escala de la derecha, 0 a −24 dB; la línea discontinua es la profundidad). Línea blanca con nodos: curva de énfasis. Zonas oscuras: fuera de la zona de actuación. Violeta: espectro de la llave, si se usa.",
+   "why": "Mira dónde aparece el naranja y si coincide con lo que oyes. Si el naranja ocupa todo el espectro de forma uniforme, el plugin está actuando como una compresión general: sube la selectividad o baja la profundidad.",
+   "advanced": "Cada punto de la pantalla agrupa varios bins de la FFT (240 puntos de 20 Hz a 20 kHz). El espectro está en dBFS por bin: una senoidal a fondo de escala marca 0 dB; el ruido y la voz quedan bastante más abajo porque su energía se reparte entre muchos bins."
+  },
+  "nodes": {
+   "title": "Curva de énfasis (nodos)",
+   "what": "Seis nodos que cambian la sensibilidad del detector por zonas: el 1 es un estante de graves, el 6 uno de agudos y del 2 al 5 son campanas. Arrastra un nodo para mover su frecuencia (horizontal) y su sensibilidad (vertical, ±12 dB). Rueda del ratón sobre una campana: anchura (Q). Doble clic: sensibilidad a 0 dB.",
+   "why": "No es una EQ: no cambia el sonido directamente. Decide cuánto tiene que sobresalir algo para que Smooth lo trate. +6 dB en 3 kHz significa que ahí basta con que sobresalga 6 dB menos; −12 dB prácticamente excluye esa zona. Úsalo para concentrar el trabajo donde está el problema sin bajar la selectividad en todo el espectro.",
+   "advanced": "El énfasis se suma al exceso medido antes de compararlo con la selectividad. Los nodos usan las mismas formas que una EQ (campana y estantes RBJ), evaluadas por bin."
+  },
+  "selectivity": {
+   "title": "Selectividad",
+   "what": "Cuánto tiene que sobresalir una zona sobre lo que la rodea (en dB) para que cuente como resonancia.",
+   "why": "Más alta: solo trata lo muy evidente y el resto queda intacto. Más baja: trata también pequeñas irregularidades y el proceso se acerca a «aplanar» el espectro, con pérdida de carácter. Es el umbral de este compresor por frecuencias.",
+   "advanced": "Exceso = nivel en una ventana estrecha (nitidez) frente a la media de potencia en una octava alrededor, sin contar la zona central. Así la propia resonancia no levanta su referencia y los valles entre armónicos no la hunden."
+  },
+  "sharpness": {
+   "title": "Nitidez",
+   "what": "Anchura de lo que el detector considera una resonancia: de 1/3 de octava (0) a 1/24 de octava (100).",
+   "why": "Con nitidez alta caza picos estrechos (pitidos, modos de una sala, el «ring» de un plato) y deja intacto lo que hay alrededor. Con nitidez baja trata zonas más anchas (aspereza general, una sala con caja). En voces e instrumentos armónicos, una nitidez muy alta puede ver cada armónico como una resonancia y dejar el sonido hueco.",
+   "advanced": "La ventana se aplica en potencia sobre la FFT (23 Hz por bin a 48 kHz). La atenuación resultante se suaviza ligeramente entre bins para que no haya dientes."
+  },
+  "depth": {
+   "title": "Profundidad",
+   "what": "Lo máximo que Smooth puede bajar cada frecuencia, en dB.",
+   "why": "Es la cantidad de trabajo. Con pocos dB las resonancias quedan a la altura de su entorno; con muchos se convierten en agujeros. Empieza bajo y súbelo hasta que el problema deje de molestar, comparando con el bypass a igual volumen.",
+   "advanced": "En carácter suave la atenuación se acerca a la profundidad poco a poco (curva tanh); en duro llega a ella en cuanto el exceso la supera."
+  },
+  "attack": {
+   "title": "Ataque",
+   "what": "Tiempo que tarda en aplicar la atenuación cuando aparece una resonancia.",
+   "why": "Corto: agarra las resonancias en cuanto aparecen (voces, platos). Largo: deja pasar el principio de cada nota y solo trata la parte sostenida, conservando el ataque del instrumento.",
+   "advanced": "Por debajo de unos 5 ms (a 48 kHz) no hay diferencia: el motor revisa el espectro cada 256 muestras. Cada bin tiene su propio seguidor de envolvente."
+  },
+  "release": {
+   "title": "Release",
+   "what": "Tiempo que tarda en soltar la atenuación cuando la resonancia desaparece.",
+   "why": "Corto: sigue de cerca a la señal, pero con valores muy cortos puede sonar a «gárgaras». Largo: más suave, pero la atenuación de una nota se puede quedar colgada en la siguiente. En voz, entre 50 y 120 ms suele ir bien."
+  },
+  "zone_lo": {
+   "title": "Zona: desde",
+   "what": "Frecuencia por debajo de la cual Smooth no actúa (con una transición de 1/3 de octava). También se ajusta arrastrando el borde azul izquierdo del espectro.",
+   "why": "Deja fuera el cuerpo de la fuente: en una voz, la fundamental y los primeros armónicos no son resonancias, son la voz."
+  },
+  "zone_hi": {
+   "title": "Zona: hasta",
+   "what": "Frecuencia por encima de la cual Smooth no actúa (con una transición de 1/3 de octava). También se ajusta arrastrando el borde azul derecho del espectro.",
+   "why": "Limitar la zona por arriba conserva el aire y el brillo, y evita que el plugin persiga el ruido de alta frecuencia."
+  },
+  "character": {
+   "title": "Carácter",
+   "what": "Cómo crece la atenuación a medida que algo sobresale.",
+   "why": "Suave suena más natural; duro es más eficaz contra problemas fuertes, a costa de notarse más.",
+   "models": {
+    "Suave": "Rodilla de 6 dB y pendiente del 75 %: la atenuación crece despacio y se acerca a la profundidad sin llegar de golpe.",
+    "Duro": "Rodilla de 2 dB y pendiente del 100 %: quita todo lo que sobresale por encima de la selectividad, hasta la profundidad."
+   }
+  },
+  "detection": {
+   "title": "Detección",
+   "what": "De dónde sale la señal que decide qué atenuar: la propia pista (interna) o la entrada lateral (llave externa).",
+   "why": "Con llave externa, Smooth atenúa la pista donde la llave tiene sus resonancias y formantes. Ejemplo: insertado en la música y con la voz en la llave, quita de la música justo lo que compite con la voz en cada instante.",
+   "models": {
+    "Interna": "Detecta con la propia señal (lo normal).",
+    "Llave externa": "Detecta con la entrada lateral (side-chain). En Nuendo: activa la entrada lateral del plugin y envía a ella la pista que manda. Si no hay llave conectada, detecta con la propia señal y el espectro lo avisa en rojo."
+   }
+  },
+  "stereo": {
+   "title": "Estéreo",
+   "what": "Qué señales se procesan en una pista estéreo.",
+   "why": "Decide si la imagen se trata como izquierda y derecha o como centro y lados.",
+   "models": {
+    "L/R": "Izquierda y derecha, cada una con su detector; el enlace decide cuánto se parecen sus atenuaciones.",
+    "Mid/Side": "Centro (L+R) y lados (L−R) por separado. Útil cuando el problema está solo en el centro (una voz) o solo en los lados (unos platos abiertos).",
+    "Solo Mid": "Solo se procesa el centro; los lados pasan intactos.",
+    "Solo Side": "Solo se procesan los lados; el centro pasa intacto."
+   }
+  },
+  "link": {
+   "title": "Enlace",
+   "what": "Cuánto comparten los dos canales la atenuación (0 % = independientes, 100 % = la misma en ambos, la mayor de las dos).",
+   "why": "Con el enlace alto la imagen estéreo no se mueve; con el enlace bajo cada lado corrige lo suyo. No interviene en mono, con la llave externa ni en Solo Mid / Solo Side."
+  },
+  "mix": {
+   "title": "Mezcla",
+   "what": "Proporción entre la señal procesada y la original (alineadas en fase).",
+   "why": "Por debajo del 100 % se recupera parte del carácter original: es una forma rápida de suavizar el efecto sin tocar el resto de ajustes.",
+   "advanced": "La mezcla es lineal y sin problemas de fase: la original se retrasa exactamente la latencia del motor."
+  },
+  "output": {
+   "title": "Salida",
+   "what": "Ganancia final.",
+   "why": "Smooth quita energía; si quieres comparar con el bypass a igual volumen, compensa aquí la reducción media que indica el espectro."
+  },
+  "delta": {
+   "title": "Delta: escuchar lo que se quita",
+   "what": "Solo suena la diferencia entre la entrada y la salida: lo que Smooth está quitando.",
+   "why": "Es la mejor herramienta para ajustar. Debería sonar a pitidos, zumbidos o «eses» estrechas. Si oyes la fuente entera, la selectividad está baja o la profundidad alta. Desactívala antes de seguir mezclando.",
+   "advanced": "Salida normal + delta = entrada exacta (retrasada la latencia)."
+  },
+  "meters": {
+   "title": "Medidores",
+   "what": "VU de entrada y de salida (0 VU = −18 dBFS RMS).",
+   "why": "Sirven para ver de un vistazo cuánto nivel se lleva el proceso. Para comparar con el bypass, iguala con Salida."
+  },
+  "analyser": {
+   "title": "Analizador",
+   "what": "Mide el plugin con señales de prueba internas.",
+   "why": "Con un supresor de resonancias, el barrido de tono puro sobresale siempre de su entorno: la respuesta muestra la atenuación máxima dentro de la zona. En Dinámica se ve cómo agarra y suelta según el ataque y el release."
+  },
+  "assistant": {
+   "title": "Asistente",
+   "what": "Analiza una toma, explica qué hay y propone un ajuste verificado por simulación.",
+   "why": "Las reglas (curvas, márgenes, objetivos) están en un archivo que puedes editar: «Editar reglas»."
+  },
+  "assistant_source": {
+   "title": "Fuente",
+   "what": "Tipo de material que vas a analizar. Cada fuente tiene su zona típica, sus tiempos y sus márgenes de profundidad y selectividad.",
+   "why": "Elige la que más se parezca: el análisis se adapta a la toma, pero parte de estos valores."
+  },
+  "assistant_objective": {
+   "title": "Objetivo",
+   "what": "Cuánto quieres que se note el proceso: transparente, equilibrado o marcado.",
+   "why": "Decide qué porcentaje de lo que sobresale se trata, cuánta aspereza se admite al final y cuánta energía media se puede quitar como máximo."
+  },
+  "assistant_learn": {
+   "title": "Aprender",
+   "what": "Captura la entrada del plugin mientras reproduces la pista (hasta 45 s; los silencios digitales no cuentan). Pulsa otra vez para parar y analizar.",
+   "why": "Reproduce un fragmento representativo: el momento con más problemas, no el más tranquilo. Con 10–20 s suele bastar."
+  },
+  "assistant_file": {
+   "title": "Analizar archivo",
+   "what": "Analiza un archivo de audio (WAV, AIFF, FLAC u Ogg, hasta 2 minutos). También puedes arrastrarlo al panel.",
+   "why": "Útil para preparar ejemplos de clase o comparar tomas sin reproducirlas."
+  },
+  "assistant_rules": {
+   "title": "Editar reglas",
+   "what": "Copia las reglas del Asistente a Documentos/TxSound/Smooth/Asistente/perfiles.json y las abre. El plugin usa esa copia a partir de ese momento.",
+   "why": "Ahí se ajustan las zonas, tiempos y márgenes de cada fuente y los porcentajes de cada objetivo. Se recargan en cada análisis."
+  },
+  "assistant_student": {
+   "title": "Modo alumno",
+   "what": "Oculta la propuesta, las resonancias detectadas y los puntos naranjas hasta que el alumno haya hecho su ajuste.",
+   "why": "1. Analiza la toma. 2. Activa «Marcar resonancias» y haz clic en el espectro donde oigas los problemas. 3. Ajusta Smooth a tu criterio. 4. Pulsa «Comparar con mi ajuste»: verás tus marcas frente a lo detectado, cada mando frente a la propuesta (✓ dentro de margen, ~ cerca, ✗ lejos) y el resultado medido de tu ajuste."
+  },
+  "assistant_ghosts": {
+   "title": "Propuesta en los mandos",
+   "what": "Muestra un punto naranja en cada mando con el valor que propone el Asistente, y la zona y el énfasis propuestos en el espectro (líneas naranjas discontinuas).",
+   "why": "Permite ver de un vistazo cuánto se aleja tu ajuste de la propuesta sin aplicarla."
+  },
+  "assistant_mark": {
+   "title": "Marcar resonancias",
+   "what": "Con esta opción, cada clic en el espectro marca una frecuencia donde oyes un problema (hasta 6). Clic derecho sobre una marca: quitarla.",
+   "why": "Entrena el oído: primero escucha y marca, luego compara con lo que mide el Asistente. Acertar a 1/6 de octava es un buen resultado."
+  },
+  "assistant_applyall": {
+   "title": "Aplicar todo",
+   "what": "Pone en Smooth todas las propuestas que no se hayan descartado (la escucha delta no entra).",
+   "why": "Se puede deshacer desde el DAW (Ctrl+Z en Nuendo)."
+  },
+  "assistant_compare": {
+   "title": "Comparar con mi ajuste",
+   "what": "Simula la toma con los ajustes actuales de Smooth y lo muestra en la columna «Tu ajuste». En modo alumno, además revela la propuesta y corrige tus marcas.",
+   "why": "Sirve para medir el efecto de tus cambios: aspereza que queda, reducción media y cambio en agudos."
+  }
+ }
+}

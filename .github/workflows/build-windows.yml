@@ -1,0 +1,68 @@
+name: Compilar VST3 Windows
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Cache de JUCE
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: juce-8.0.10-${{ runner.os }}
+
+      - name: Configurar
+        run: cmake -B build -A x64
+
+      - name: Compilar
+        run: cmake --build build --config Release --parallel
+
+      - name: Pruebas de medicion (motor)
+        run: ./build/Release/TXSmoothTests.exe
+
+      - name: Pruebas del Asistente
+        run: ./build/Release/TXSmoothAssistantTests.exe
+
+      - name: Crear el instalador
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          $v = (Select-String -Path CMakeLists.txt -Pattern 'project\(TXSmooth VERSION ([0-9.]+)').Matches[0].Groups[1].Value
+          & $iscc "/DAppVersion=$v" installer\TXSmooth.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Publicar el instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: TxSound-Smooth-Instalador
+          path: installer/Output/*.exe
+          retention-days: 90
+
+      - name: Publicar el VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: TxSound-Smooth-VST3-Windows
+          path: build/TXSmooth_artefacts/Release/VST3/
+          retention-days: 30
+
+      - name: Validar el VST3 con pluginval
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip -OutFile pluginval.zip
+          Expand-Archive pluginval.zip -DestinationPath pluginval
+          # pluginval es una aplicacion de ventana: hay que esperarla para tener su codigo de salida real
+          $plugin = "$PWD\build\TXSmooth_artefacts\Release\VST3\TxSound Smooth.vst3"
+          $p = Start-Process -FilePath "$PWD\pluginval\pluginval.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput pluginval.txt -ArgumentList "--strictness-level 5 --validate-in-process --skip-gui-tests --timeout-ms 600000 `"$plugin`""
+          Get-Content pluginval.txt
+          exit $p.ExitCode
