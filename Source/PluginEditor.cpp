@@ -76,10 +76,8 @@ SmoothPanel::SmoothPanel (SmoothProcessor& p)
     addChildComponent (assistantPanel);
     doctor.setComponentID ("analyser");
     addChildComponent (doctor);
-    vuIn.setComponentID ("meters");
-    vuOut.setComponentID ("meters");
-    addAndMakeVisible (vuIn);
-    addAndMakeVisible (vuOut);
+    meters.setComponentID ("meters");
+    addAndMakeVisible (meters);
 
     for (auto* id : { "selectivity", "sharpness", "depth", "attack", "release", "zone_lo", "zone_hi", "link", "mix", "output" })
         addKnob (id);
@@ -139,7 +137,7 @@ void SmoothPanel::setTab (int t)
     for (auto& l : knobLabels) l.second->setVisible (body);
     for (juce::Component* c : { (juce::Component*) &characterBox, (juce::Component*) &stereoBox, (juce::Component*) &detectionBox,
                                 (juce::Component*) &characterLabel, (juce::Component*) &stereoLabel, (juce::Component*) &detectionLabel,
-                                (juce::Component*) &deltaButton, (juce::Component*) &vuIn, (juce::Component*) &vuOut,
+                                (juce::Component*) &deltaButton, (juce::Component*) &meters,
                                 (juce::Component*) &helpTitle, (juce::Component*) &helpText, (juce::Component*) &helpLive })
         c->setVisible (body);
     if (tab == 2) doctor.measure();
@@ -301,8 +299,7 @@ void SmoothPanel::resized()
     }
     {
         auto m = inner (meterArea);
-        vuIn.setBounds (m.removeFromLeft (m.getWidth() / 2).reduced (2, 6));
-        vuOut.setBounds (m.reduced (2, 6));
+        meters.setBounds (m.reduced (0, 2));
     }
 
     if (tab == 1)
@@ -379,8 +376,20 @@ void SmoothPanel::flashSection (const juce::String& section)
 
 void SmoothPanel::timerCallback()
 {
-    vuIn.setValueVu (proc.inVu.load());
-    vuOut.setValueVu (proc.outVu.load());
+    {
+        LevelMeters::Snapshot snap;
+        for (int c = 0; c < 2; ++c)
+        {
+            snap.inPeak[c] = proc.inPeakDb[c].exchange (-120.0f);
+            snap.outPeak[c] = proc.outPeakDb[c].exchange (-120.0f);
+            snap.inRms[c] = proc.inRmsDb[c].load();
+            snap.outRms[c] = proc.outRmsDb[c].load();
+        }
+        snap.grMean = proc.engine.meanReductionDb.load();
+        snap.grMax = proc.engine.maxReductionDb.load();
+        snap.channels = proc.meterChannels.load();
+        meters.update (snap, 1.0f / 20.0f);
+    }
     if (flashTicks > 0 && --flashTicks == 0)
         for (auto& [id, s] : knobs) { s->getProperties().remove (SmoothLookAndFeel::flashProperty); s->repaint(); }
 

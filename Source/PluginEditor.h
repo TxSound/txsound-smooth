@@ -8,7 +8,7 @@
 #include "ui/AssistantPanel.h"
 #include "ui/SmoothDoctor.h"
 #include "ui/DoctorView.h"
-#include "ui/NeedleVu.h"
+#include "ui/LevelMeters.h"
 #include "ui/AboutWindow.h"
 #include "ui/LicenceWindow.h"
 #include "ui/LicenceFooter.h"
@@ -59,7 +59,7 @@ private:
     AssistantPanel assistantPanel;
     SmoothDoctorHost doctorHost;
     tx::DoctorView doctor;
-    NeedleVu vuIn { "IN" }, vuOut { "OUT" };
+    LevelMeters meters;
 
     std::map<juce::String, std::unique_ptr<juce::Slider>> knobs;
     std::map<juce::String, std::unique_ptr<juce::Label>> knobLabels;

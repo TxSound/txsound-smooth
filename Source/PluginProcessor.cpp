@@ -224,6 +224,29 @@ void SmoothProcessor::prepareToPlay (double sampleRate, int)
     setLatencySamples (engine.getLatency());
     vuCoef = std::exp (-1.0 / (0.3 * sampleRate));
     vuIn = vuOut = 0.0;
+    rmsIn[0] = rmsIn[1] = rmsOut[0] = rmsOut[1] = 0.0;
+    meterChannels = nc;
+}
+
+void SmoothProcessor::measure (const juce::AudioBuffer<float>& b, int nc, int n, double* rmsState,
+                               std::atomic<float>* peakDb, std::atomic<float>* rmsDb)
+{
+    for (int c = 0; c < nc && c < 2; ++c)
+    {
+        const float* x = b.getReadPointer (c);
+        float pk = 0.0f;
+        double st = rmsState[c];
+        for (int i = 0; i < n; ++i)
+        {
+            pk = juce::jmax (pk, std::abs (x[i]));
+            st = (double) x[i] * x[i] + vuCoef * (st - (double) x[i] * x[i]);
+        }
+        rmsState[c] = st;
+        rmsDb[c] = (float) (10.0 * std::log10 (st + 1e-12));
+        const float pdb = juce::Decibels::gainToDecibels (pk, -120.0f);
+        float cur = peakDb[c].load();
+        while (pdb > cur && ! peakDb[c].compare_exchange_weak (cur, pdb)) {}
+    }
 }
 
 void SmoothProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
@@ -261,12 +284,14 @@ void SmoothProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
         return (float) (10.0 * std::log10 (st + 1e-12) + 18.0);
     };
     inVu = vu (main, vuIn);
+    measure (main, nc, n, rmsIn, inPeakDb, inRmsDb);
 
     engine.process (main.getArrayOfWritePointers(), nc, nk > 0 ? keyPtrs : nullptr, nk, n);
 
     if (! licence->isLicensed())
         demoGate.apply (main, nc, getSampleRate());
     outVu = vu (main, vuOut);
+    measure (main, nc, n, rmsOut, outPeakDb, outRmsDb);
 
     for (int c = main.getNumChannels(); c < getTotalNumOutputChannels(); ++c)
         buffer.clear (c, 0, n);
