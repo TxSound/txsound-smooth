@@ -10,6 +10,7 @@
 #include "ui/DoctorView.h"
 #include "ui/NeedleVu.h"
 #include "ui/AboutWindow.h"
+#include "ui/LicenceWindow.h"
 #include "ui/LicenceFooter.h"
 #include <map>
 
