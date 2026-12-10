@@ -66,17 +66,8 @@ public:
     juce::AudioProcessorValueTreeState state;
     juce::SharedResourcePointer<SmoothLicence> licence;
 
-    /** Texto para el pie de ventana: cuenta atras de la gracia de 5 min o aviso de degradacion. */
-    juce::String demoStatusText() const
-    {
-        if (licence->isLicensed()) return {};
-        if (demoGate.graceActive())
-        {
-            const int s = demoGate.secondsLeftInGrace();
-            return tx::T ("completo ") + juce::String (s / 60) + ":" + juce::String (s % 60).paddedLeft ('0', 2) + tx::T (" mas");
-        }
-        return tx::T ("degradado (silencio breve cada minuto)");
-    }
+    /** Texto para el pie de ventana: cuenta atras de la gracia o aviso de los huecos. */
+    juce::String demoStatusText() const { return licence->isLicensed() ? juce::String() : demoGate.statusText(); }
 
     txsm::Engine engine;
     txsm::AssistantEngine assistant;

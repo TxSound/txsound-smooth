@@ -74,7 +74,7 @@ private:
 
     juce::Rectangle<int> headerArea, detArea, actArea, zoneArea, modeArea, outArea, meterArea, helpArea;
 
-    // Pie de ventana con el estado de la licencia (como TxSound Connect), siempre visible.
+    // Pie de ventana con el estado de la licencia (comun a la suite)
     tx::LicenceFooter footer { *proc.licence, [this] { tx::styleLicenceButton (licenceButton, *proc.licence); resized(); } };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SmoothPanel)
