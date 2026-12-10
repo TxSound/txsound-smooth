@@ -141,8 +141,8 @@
   },
   "meters": {
    "title": "Medidores",
-   "what": "VU de entrada y de salida (0 VU = −18 dBFS RMS).",
-   "why": "Sirven para ver de un vistazo cuánto nivel se lleva el proceso. Para comparar con el bypass, iguala con Salida."
+   "what": "Entrada L/R, reducción de ganancia (GR) y salida L/R. En las barras de nivel, el relleno es el RMS (300 ms) y la raya blanca el pico con retención; el número de abajo es el pico máximo en dBFS. En GR, el relleno naranja es la reducción media y la raya la máxima. Clic para borrar las retenciones y el aviso rojo de saturación.",
+   "why": "Sirven para ver de un vistazo cuánto nivel se lleva el proceso: compara la entrada con la salida y mira cuánto baja GR en los pasajes ásperos. Para comparar con el bypass, iguala con Salida."
   },
   "analyser": {
    "title": "Analizador",

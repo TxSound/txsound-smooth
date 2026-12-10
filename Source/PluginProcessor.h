@@ -68,6 +68,10 @@ public:
     txsm::AssistantEngine assistant;
 
     std::atomic<float> inVu { -20.0f }, outVu { -20.0f };
+    // Medidores por canal (dBFS): el pico se acumula desde la última lectura (la interfaz lo recoge con exchange)
+    std::atomic<float> inPeakDb[2] { { -120.0f }, { -120.0f } }, outPeakDb[2] { { -120.0f }, { -120.0f } };
+    std::atomic<float> inRmsDb[2] { { -120.0f }, { -120.0f } }, outRmsDb[2] { { -120.0f }, { -120.0f } };
+    std::atomic<int> meterChannels { 2 };
     std::atomic<bool> keyConnected { false };
     std::atomic<int> latencySamples { 0 };
     std::atomic<double> currentRate { 48000.0 };
@@ -88,6 +92,9 @@ private:
 
     tx::DemoNoise demo;
     double vuIn = 0.0, vuOut = 0.0, vuCoef = 0.0;
+    double rmsIn[2] {}, rmsOut[2] {};
+    void measure (const juce::AudioBuffer<float>& b, int nc, int n, double* rmsState,
+                  std::atomic<float>* peakDb, std::atomic<float>* rmsDb);
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SmoothProcessor)
 };
