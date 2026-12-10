@@ -64,6 +64,8 @@ SmoothPanel::SmoothPanel (SmoothProcessor& p)
     tx::styleLicenceButton (licenceButton, *proc.licence);
     licenceButton.setComponentID ("licence");
     addAndMakeVisible (licenceButton);
+    addAndMakeVisible (footer);
+    footer.setDemoStatusText ([this] { return proc.demoStatusText(); });
 
     // Vistas
     spectrum.onHelp = [this] (const juce::String& id) { showHelpFor (id); };
@@ -234,7 +236,9 @@ void SmoothPanel::layoutKnobs (juce::Rectangle<int> area, std::initializer_list<
 
 void SmoothPanel::resized()
 {
-    auto r = getLocalBounds().reduced (12, 8);
+    auto full = getLocalBounds();
+    footer.setBounds (full.removeFromBottom (footerHeight));
+    auto r = full.reduced (12, 8);
     headerArea = r.removeFromTop (44);
     {
         auto h = headerArea;

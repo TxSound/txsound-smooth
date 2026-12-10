@@ -2,9 +2,10 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "dsp/Smooth.h"
-#include "dsp/DemoNoise.h"
+#include "dsp/DemoGate.h"
 #include "assistant/AssistantEngine.h"
 #include "licensing/License.h"
+#include "ui/Text.h"
 
 struct SmoothLicence : tx::lic::Manager
 {
@@ -64,6 +65,19 @@ public:
 
     juce::AudioProcessorValueTreeState state;
     juce::SharedResourcePointer<SmoothLicence> licence;
+
+    /** Texto para el pie de ventana: cuenta atras de la gracia de 5 min o aviso de degradacion. */
+    juce::String demoStatusText() const
+    {
+        if (licence->isLicensed()) return {};
+        if (demoGate.graceActive())
+        {
+            const int s = demoGate.secondsLeftInGrace();
+            return tx::T ("completo ") + juce::String (s / 60) + ":" + juce::String (s % 60).paddedLeft ('0', 2) + tx::T (" mas");
+        }
+        return tx::T ("degradado (silencio breve cada minuto)");
+    }
+
     txsm::Engine engine;
     txsm::AssistantEngine assistant;
 
@@ -86,7 +100,7 @@ private:
         std::atomic<float>* freq[txsm::kNodes] {}, *gain[txsm::kNodes] {}, *q[txsm::kNodes] {};
     } raw;
 
-    tx::DemoNoise demo;
+    tx::DemoGate demoGate;
     double vuIn = 0.0, vuOut = 0.0, vuCoef = 0.0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SmoothProcessor)

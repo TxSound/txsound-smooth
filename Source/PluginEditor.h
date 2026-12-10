@@ -10,13 +10,15 @@
 #include "ui/DoctorView.h"
 #include "ui/NeedleVu.h"
 #include "ui/AboutWindow.h"
+#include "ui/LicenceFooter.h"
 #include <map>
 
 /** Contenido del plugin a tamaño de diseño; el editor lo escala. */
 class SmoothPanel : public juce::Component, private juce::Timer
 {
 public:
-    static constexpr int designWidth = 1280, designHeight = 840;
+    static constexpr int footerHeight = tx::LicenceFooter::preferredHeight;
+    static constexpr int designWidth = 1280, designHeight = 840 + footerHeight;
 
     explicit SmoothPanel (SmoothProcessor&);
     ~SmoothPanel() override;
@@ -70,6 +72,9 @@ private:
     int tab = 0, flashTicks = 0;
 
     juce::Rectangle<int> headerArea, detArea, actArea, zoneArea, modeArea, outArea, meterArea, helpArea;
+
+    // Pie de ventana con el estado de la licencia (como TxSound Connect), siempre visible.
+    tx::LicenceFooter footer { *proc.licence, [this] { tx::styleLicenceButton (licenceButton, *proc.licence); resized(); } };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SmoothPanel)
 };

@@ -265,7 +265,7 @@ void SmoothProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     engine.process (main.getArrayOfWritePointers(), nc, nk > 0 ? keyPtrs : nullptr, nk, n);
 
     if (! licence->isLicensed())
-        demo.apply (main, nc, getSampleRate());
+        demoGate.apply (main, nc, getSampleRate());
     outVu = vu (main, vuOut);
 
     for (int c = main.getNumChannels(); c < getTotalNumOutputChannels(); ++c)
