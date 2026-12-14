@@ -5,11 +5,12 @@
 #include "dsp/DemoGate.h"
 #include "assistant/AssistantEngine.h"
 #include "licensing/License.h"
+#include "TxEdition.h"   // edicion educativa o Pro (TXSOUND_PRO)
 #include "ui/Text.h"
 
 struct SmoothLicence : tx::lic::Manager
 {
-    SmoothLicence() : Manager ("smooth") {}
+    SmoothLicence() : Manager (tx::editionProduct ("smooth", "smooth-pro")) {}
 };
 
 /**
@@ -32,7 +33,7 @@ public:
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
 
-    const juce::String getName() const override { return "TxSound Smooth"; }
+    const juce::String getName() const override { return tx::kPro ? "TxSound Smooth Pro" : "TxSound Smooth"; }
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
