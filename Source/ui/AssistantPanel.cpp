@@ -297,6 +297,12 @@ AssistantPanel::AssistantPanel (SmoothProcessor& p) : proc (p), engine (p.assist
                                 (juce::Component*) &studentToggle, (juce::Component*) &ghostToggle, (juce::Component*) &markToggle,
                                 (juce::Component*) &applyAllButton, (juce::Component*) &compareButton, (juce::Component*) &status })
         addAndMakeVisible (c);
+    if (tx::kPro)   // la Pro no tiene modo alumno
+    {
+        engine.studentMode = false;
+        engine.markMode = false;
+        studentToggle.setVisible (false);
+    }
 
     learnButton.onClick = [this]
     {
@@ -603,7 +609,8 @@ void AssistantPanel::resized()
     r.removeFromTop (6);
     {
         auto row = r.removeFromTop (24);
-        studentToggle.setBounds (row.removeFromLeft (124));
+        if (! tx::kPro)
+            studentToggle.setBounds (row.removeFromLeft (124));
         ghostToggle.setBounds (row.removeFromLeft (170));
         markToggle.setBounds (row);
     }

@@ -51,6 +51,7 @@ SmoothPanel::SmoothPanel (SmoothProcessor& p)
         helpId = {};
         helpTitle.setText (T ("Preset: ") + T (SmoothProcessor::presets()[(size_t) i].name), juce::dontSendNotification);
         helpText.setText (T (SmoothProcessor::presets()[(size_t) i].help), false);
+        if (tx::kPro) presetBox.setTooltip (T (SmoothProcessor::presets()[(size_t) i].help));   // Pro: sin ayuda
     };
     presetBox.setComponentID ("presets");
     addAndMakeVisible (presetBox);
@@ -64,6 +65,8 @@ SmoothPanel::SmoothPanel (SmoothProcessor& p)
     tx::styleLicenceButton (licenceButton, *proc.licence);
     licenceButton.setComponentID ("licence");
     addAndMakeVisible (licenceButton);
+    addAndMakeVisible (footer);
+    footer.setDemoStatusText ([this] { return proc.demoStatusText(); });
 
     // Vistas
     spectrum.onHelp = [this] (const juce::String& id) { showHelpFor (id); };
@@ -138,6 +141,9 @@ void SmoothPanel::setTab (int t)
                                 (juce::Component*) &deltaButton, (juce::Component*) &meters,
                                 (juce::Component*) &helpTitle, (juce::Component*) &helpText, (juce::Component*) &helpLive })
         c->setVisible (body);
+    if (tx::kPro)   // edicion Pro: sin ayuda didactica
+        for (auto* c : { (juce::Component*) &helpTitle, (juce::Component*) &helpText, (juce::Component*) &helpLive })
+            c->setVisible (false);
     if (tab == 2) doctor.measure();
     updateGhosts();
     resized();
@@ -202,7 +208,7 @@ void SmoothPanel::paint (juce::Graphics& g)
     if (tab == 2) return;
     for (auto a : { detArea, actArea, zoneArea, modeArea, outArea, meterArea })
         txui::drawPanel (g, a, 10.0f);
-    if (tab == 0 || ! helpArea.isEmpty())
+    if (! tx::kPro && (tab == 0 || ! helpArea.isEmpty()))
         txui::drawPanel (g, helpArea, 10.0f);
 
     g.setFont (juce::FontOptions (14.0f, juce::Font::bold));
@@ -232,7 +238,9 @@ void SmoothPanel::layoutKnobs (juce::Rectangle<int> area, std::initializer_list<
 
 void SmoothPanel::resized()
 {
-    auto r = getLocalBounds().reduced (12, 8);
+    auto full = getLocalBounds();
+    footer.setBounds (full.removeFromBottom (footerHeight));
+    auto r = full.reduced (12, 8);
     headerArea = r.removeFromTop (44);
     {
         auto h = headerArea;
@@ -252,9 +260,11 @@ void SmoothPanel::resized()
         return;
     }
 
-    auto left = r.removeFromLeft (780);
-    r.removeFromLeft (12);
-    auto right = r;
+    // Pro: sin ayuda; en la pestana principal el espectro y los mandos ocupan todo el ancho
+    const bool wide = tx::kPro && tab == 0;
+    auto left = wide ? r : r.removeFromLeft (780);
+    if (! wide) r.removeFromLeft (12);
+    auto right = wide ? juce::Rectangle<int>() : r;
 
     spectrum.setBounds (left.removeFromTop (430));
     left.removeFromTop (8);
@@ -300,10 +310,10 @@ void SmoothPanel::resized()
 
     if (tab == 1)
     {
-        assistantPanel.setBounds (right.removeFromTop (624));
+        assistantPanel.setBounds (tx::kPro ? right : right.removeFromTop (624));
         right.removeFromTop (8);
     }
-    helpArea = right;
+    helpArea = tx::kPro ? juce::Rectangle<int>() : right;
     {
         auto h = helpArea.reduced (14, 10);
         helpTitle.setBounds (h.removeFromTop (24));
@@ -408,7 +418,7 @@ void SmoothPanel::timerCallback()
         live = T ("Latencia fija: ") + juce::String (proc.latencySamples.load()) + T (" muestras (")
              + fmt ((float) (1000.0 * proc.latencySamples.load() / juce::jmax (1.0, proc.currentRate.load()))) + " ms)";
     helpLive.setText (live.isEmpty() ? juce::String() : "  " + live, juce::dontSendNotification);
-    helpLive.setVisible (tab != 2 && live.isNotEmpty());
+    helpLive.setVisible (! tx::kPro && tab != 2 && live.isNotEmpty());
 }
 
 //==============================================================================

@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 cmake_policy(SET CMP0091 NEW)
 
-project(TXSmooth VERSION 0.1.0 LANGUAGES C CXX)
+project(TXSmooth VERSION 0.1.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -43,29 +43,32 @@ set(TXSMOOTH_DEFINITIONS
     JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_DISPLAY_SPLASH_SCREEN=0)
 
-juce_add_plugin(TXSmooth
+# Edicion educativa y edicion Pro (14 dic 2026): mismo codigo; TXSOUND_PRO=1 quita la capa didactica
+# (common/Source/TxEdition.h) y cambia el codigo de licencia por el de la Pro.
+function(txs_add_edition target pro suffix code bundle formats)
+juce_add_plugin(${target}
     COMPANY_NAME "TxSound"
-    BUNDLE_ID com.txsound.smooth
+    BUNDLE_ID ${bundle}
     PLUGIN_MANUFACTURER_CODE Txsd
-    PLUGIN_CODE Txsm
-    PRODUCT_NAME "TxSound Smooth"
-    FORMATS VST3 Standalone
+    PLUGIN_CODE ${code}
+    PRODUCT_NAME "TxSound Smooth${suffix}"
+    FORMATS ${formats}
     VST3_CATEGORIES Fx EQ
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE
     COPY_PLUGIN_AFTER_BUILD FALSE)
 
-target_sources(TXSmooth PRIVATE
+target_sources(${target} PRIVATE
     ${TXSMOOTH_DSP_SOURCES}
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
     Source/assistant/AssistantEngine.cpp
     Source/ui/SpectrumView.cpp
     Source/ui/AssistantPanel.cpp)
-target_include_directories(TXSmooth PRIVATE Source)
-target_compile_definitions(TXSmooth PUBLIC ${TXSMOOTH_DEFINITIONS})
-target_link_libraries(TXSmooth
+target_include_directories(${target} PRIVATE Source)
+target_compile_definitions(${target} PUBLIC ${TXSMOOTH_DEFINITIONS})
+target_link_libraries(${target}
     PRIVATE
         TXSmoothData
         txsound_common
@@ -76,6 +79,11 @@ target_link_libraries(TXSmooth
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags)
+target_compile_definitions(${target} PUBLIC TXSOUND_PRO=${pro})
+endfunction()
+
+txs_add_edition(TXSmooth    0 ""     Txsm com.txsound.smooth     "VST3;Standalone")
+txs_add_edition(TXSmoothPro 1 " Pro" Txsp com.txsound.smooth.pro "VST3")
 
 # ---------------------------------------------------------------------------
 # Pruebas de medicion (consola, sin JUCE)
