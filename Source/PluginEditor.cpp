@@ -1,5 +1,6 @@
 #include "PluginEditor.h"
 #include "BinaryData.h"
+#include "ui/HeaderTitle.h"
 #include "ui/LicenceWindow.h"
 #include "ui/Text.h"
 
@@ -200,10 +201,10 @@ void SmoothPanel::paint (juce::Graphics& g)
     }
     g.setColour (txui::text);
     g.setFont (juce::FontOptions (22.0f, juce::Font::bold));
-    g.drawText (proc.getName(), headerArea.withTrimmedLeft (150).withWidth (180), juce::Justification::centredLeft);
+    const int titleEnd = tx::drawHeaderTitle (g, proc.getName(), headerArea.withTrimmedLeft (58).withWidth (230));
     g.setColour (txui::dim);
     g.setFont (juce::FontOptions (12.0f));
-    g.drawText (juce::String ("v") + JucePlugin_VersionString, headerArea.withTrimmedLeft (330).withWidth (50).withTrimmedTop (6), juce::Justification::centredLeft);
+    g.drawText (juce::String ("v") + JucePlugin_VersionString, headerArea.withLeft (juce::jmax (headerArea.getX() + 238, titleEnd + 8)).withWidth (50).withTrimmedTop (6), juce::Justification::centredLeft);
 
     if (tab == 2) return;
     for (auto a : { detArea, actArea, zoneArea, modeArea, outArea, meterArea })
