@@ -13,6 +13,7 @@
 #include "ui/LicenceWindow.h"
 #include "ui/LicenceFooter.h"
 #include <map>
+#include "ui/Logo.h"
 
 /** Contenido del plugin a tamaño de diseño; el editor lo escala. */
 class SmoothPanel : public juce::Component, private juce::Timer
@@ -47,7 +48,7 @@ private:
     SmoothProcessor& proc;
     SmoothLookAndFeel lnf;
     HelpLibrary help;
-    juce::Image logo;
+    tx::Logo logo;
 
     juce::TextButton tabButtons[3];
     juce::ComboBox presetBox, characterBox, stereoBox, detectionBox;

@@ -30,8 +30,7 @@ add_subdirectory(common)
 juce_add_binary_data(TXSmoothData
     SOURCES
         Resources/help/es.json
-        Resources/assistant/perfiles.json
-        Resources/images/txsound-logo-blanco.png)
+        Resources/assistant/perfiles.json)
 
 set(TXSMOOTH_DSP_SOURCES
     Source/dsp/Smooth.cpp

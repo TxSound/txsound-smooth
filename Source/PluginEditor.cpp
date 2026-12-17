@@ -28,7 +28,6 @@ SmoothPanel::SmoothPanel (SmoothProcessor& p)
     : proc (p), spectrum (p), assistantPanel (p), doctorHost (p), doctor (doctorHost)
 {
     setLookAndFeel (&lnf);
-    logo = juce::ImageCache::getFromMemory (BinaryData::txsoundlogoblanco_png, BinaryData::txsoundlogoblanco_pngSize);
 
     // Cabecera
     const char* tabNames[] = { "Proceso", "Asistente", "Analizador" };
@@ -194,11 +193,7 @@ void SmoothPanel::paint (juce::Graphics& g)
     g.setGradientFill (juce::ColourGradient (txui::bgTop, 0, 0, txui::bgBottom, 0, (float) getHeight(), false));
     g.fillAll();
 
-    if (logo.isValid())
-    {
-        const float h = 34.0f, w = h * (float) logo.getWidth() / (float) logo.getHeight();
-        g.drawImage (logo, juce::Rectangle<float> (16.0f, 11.0f, w, h), juce::RectanglePlacement::centred);
-    }
+    logo.draw (g, { 16.0f, 11.0f, 42.0f, 42.0f });
     g.setColour (txui::text);
     g.setFont (juce::FontOptions (22.0f, juce::Font::bold));
     const int titleEnd = tx::drawHeaderTitle (g, proc.getName(), headerArea.withTrimmedLeft (58).withWidth (230));
