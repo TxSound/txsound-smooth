@@ -66,6 +66,8 @@ SmoothPanel::SmoothPanel (SmoothProcessor& p)
     licenceButton.setComponentID ("licence");
     addAndMakeVisible (licenceButton);
     addAndMakeVisible (footer);
+    gainMatchBar.setComponentID ("gain_match");
+    addAndMakeVisible (gainMatchBar);
     footer.setDemoStatusText ([this] { return proc.demoStatusText(); });
 
     // Vistas
@@ -235,7 +237,9 @@ void SmoothPanel::layoutKnobs (juce::Rectangle<int> area, std::initializer_list<
 void SmoothPanel::resized()
 {
     auto full = getLocalBounds();
-    footer.setBounds (full.removeFromBottom (footerHeight));
+    auto foot = full.removeFromBottom (footerHeight);
+    gainMatchBar.setBounds (foot.removeFromLeft (tx::GainMatchBar::preferredWidth));
+    footer.setBounds (foot);
     auto r = full.reduced (12, 8);
     headerArea = r.removeFromTop (44);
     {

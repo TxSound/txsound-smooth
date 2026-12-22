@@ -6,6 +6,12 @@
   }
  },
  "params": {
+  "gain_match": {
+   "title": "Compensar ganancia",
+   "what": "Deja la salida al mismo nivel que la entrada. Se igualan por pico, por valor eficaz (RMS) o por sonoridad (LUFS); al lado se ve cuánto está corrigiendo.",
+   "why": "El oído prefiere lo que suena más fuerte. A igual nivel se oye qué hace de verdad el proceso, y no si sube el volumen.",
+   "advanced": "Compara ventanas de 3 segundos, con la latencia descontada, y corrige como mucho 24 dB. En las pausas la ganancia no se mueve. No actúa al escuchar delta, solos o el modo envío. Los presets no la cambian."
+  },
   "intro": {
    "title": "TxSound Smooth",
    "what": "Supresor dinámico de resonancias. En cada instante compara cada zona del espectro con lo que la rodea; lo que sobresale demasiado (una resonancia, un pitido, una zona áspera) se atenúa solo mientras sobresale. Cuando deja de sobresalir, la señal pasa intacta.",

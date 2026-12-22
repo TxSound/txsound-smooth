@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "ui/GainMatchBar.h"
 #include "ui/Text.h"
 
 using tx::T;
@@ -90,6 +91,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout SmoothProcessor::createLayou
         if (i > 0 && i < txsm::kNodes - 1)
             l.add (std::make_unique<APF> (pid (n + "_q"), name + ": Q", skewed (0.3f, 8.0f, 0.01f, 1.0f), 1.0f, attrs ("", 2)));
     }
+    tx::gainmatch::addParameters (l, true);
     return l;
 }
 
@@ -186,7 +188,7 @@ void SmoothProcessor::applyPreset (int index)
     if (! juce::isPositiveAndBelow (index, (int) presets().size())) return;
     const auto& pr = presets()[(size_t) index];
     for (auto* prm : getParameters())
-        if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (prm))
+        if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (prm); rp != nullptr && ! tx::gainmatch::isParameter (rp->getParameterID()))
         {
             float value = rp->convertFrom0to1 (rp->getDefaultValue());
             for (auto& kv : pr.values)
@@ -222,6 +224,7 @@ void SmoothProcessor::prepareToPlay (double sampleRate, int)
     assistant.prepare (sampleRate, nc);
     latencySamples = engine.getLatency();
     setLatencySamples (engine.getLatency());
+    gainMatch.prepare (sampleRate, nc, engine.getLatency());
     vuCoef = std::exp (-1.0 / (0.3 * sampleRate));
     vuIn = vuOut = 0.0;
     rmsIn[0] = rmsIn[1] = rmsOut[0] = rmsOut[1] = 0.0;
@@ -286,8 +289,12 @@ void SmoothProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     inVu = vu (main, vuIn);
     measure (main, nc, n, rmsIn, inPeakDb, inRmsDb);
 
+    gainMatch.measureInput (main.getArrayOfReadPointers(), nc, n);
     engine.process (main.getArrayOfWritePointers(), nc, nk > 0 ? keyPtrs : nullptr, nk, n);
 
+    gainMatch.process (main.getArrayOfWritePointers(), nc, n, state.getRawParameterValue (tx::gainmatch::onId)->load() > 0.5f,
+                       juce::roundToInt (state.getRawParameterValue (tx::gainmatch::modeId)->load()),
+                       raw.delta->load() > 0.5f);
     if (! licence->isLicensed())
         demoGate.apply (main, nc, getSampleRate());
     outVu = vu (main, vuOut);
@@ -323,6 +330,7 @@ void SmoothProcessor::setStateInformation (const void* data, int sizeInBytes)
             uiTab = juce::jlimit (0, 2, (int) s.getProperty ("uiTab", 0));
             assistant.sourceId = s.getProperty ("asSource", assistant.sourceId).toString();
             assistant.objectiveId = s.getProperty ("asObjective", assistant.objectiveId).toString();
+            tx::gainmatch::migrate (s);
             state.replaceState (s);
         }
 }

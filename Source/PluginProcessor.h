@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "dsp/Smooth.h"
 #include "dsp/DemoGate.h"
+#include "dsp/GainMatch.h"
 #include "assistant/AssistantEngine.h"
 #include "licensing/License.h"
 #include "TxEdition.h"   // edicion educativa o Pro (TXSOUND_PRO)
@@ -68,6 +69,8 @@ public:
     juce::SharedResourcePointer<SmoothLicence> licence;
 
     /** Texto para el pie de ventana: cuenta atras de la gracia o aviso de los huecos. */
+    tx::GainMatch gainMatch;      // compensacion de ganancia (mando en el pie de la ventana)
+
     juce::String demoStatusText() const { return licence->isLicensed() ? juce::String() : demoGate.statusText(); }
 
     txsm::Engine engine;

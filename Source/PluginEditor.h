@@ -12,6 +12,7 @@
 #include "ui/AboutWindow.h"
 #include "ui/LicenceWindow.h"
 #include "ui/LicenceFooter.h"
+#include "ui/GainMatchBar.h"
 #include <map>
 #include "ui/Logo.h"
 
@@ -77,6 +78,7 @@ private:
 
     // Pie de ventana con el estado de la licencia (comun a la suite)
     tx::LicenceFooter footer { *proc.licence, [this] { tx::styleLicenceButton (licenceButton, *proc.licence); resized(); } };
+    tx::GainMatchBar gainMatchBar { proc.state, proc.gainMatch };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SmoothPanel)
 };
