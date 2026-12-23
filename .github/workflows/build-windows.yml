@@ -45,27 +45,30 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Publicar el instalador
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: TxSound-Smooth-Instalador
           path: |
             installer/Output/*.exe
             !installer/Output/*-Pro-Setup-*.exe
-          retention-days: 90
+          retention-days: 1
 
       - name: Publicar el instalador Pro
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: TxSound-Smooth-Pro-Instalador
           path: installer/Output/*-Pro-Setup-*.exe
-          retention-days: 90
+          retention-days: 1
 
       - name: Publicar el VST3
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: TxSound-Smooth-VST3-Windows
           path: build/TXSmooth_artefacts/Release/VST3/
-          retention-days: 30
+          retention-days: 1
 
       - name: Validar el VST3 con pluginval
         shell: pwsh
