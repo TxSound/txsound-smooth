@@ -135,7 +135,8 @@ void SmoothProcessor::setParam (const juce::String& id, float value)
 
 const std::vector<SmoothProcessor::Preset>& SmoothProcessor::presets()
 {
-    static const std::vector<Preset> p = {
+    static const std::vector<Preset> p = [] {
+    std::vector<Preset> list = {
         { "Neutro (punto de partida)",
           "Valores por defecto: profundidad moderada, selectividad media y tiempos de voz. Sirve para escuchar qué hace el plugin "
           "en cualquier fuente antes de afinar. Prueba a subir y bajar la profundidad con la escucha delta activada.",
@@ -180,6 +181,42 @@ const std::vector<SmoothProcessor::Preset>& SmoothProcessor::presets()
           "la fuente entera, la selectividad está baja o la profundidad alta. Desactívala antes de seguir.",
           { { "delta", 1.0f } } },
     };
+    if (! tx::kPro)     // la llave externa es de la Pro
+    {
+        std::erase_if (list, [] (const Preset& x) { return std::any_of (x.values.begin(), x.values.end(),
+            [] (const auto& v) { return juce::String (v.first) == "detection"; }); });
+        return list;
+    }
+    // Presets profesionales (solo Pro)
+    const std::vector<Preset> pro = {
+        { "Pro · Doblaje: sala pequeña",
+          "Resonancias de cabina en graves-medios (200–900 Hz). Nitidez alta y release medio: quita el tono de la sala y deja la voz igual de llena.",
+          { { "depth", 7.0f }, { "selectivity", 3.5f }, { "sharpness", 70.0f }, { "attack", 12.0f }, { "release", 160.0f },
+            { "zone_lo", 180.0f }, { "zone_hi", 2500.0f }, { "n2_freq", 300.0f }, { "n2_gain", 3.0f } } },
+        { "Pro · Cuña: voz muy comprimida",
+          "Para después de un compresor fuerte, que saca a la vez aspereza y eses. Carácter duro y más sensibilidad en 2,5–5 kHz.",
+          { { "depth", 8.0f }, { "selectivity", 3.0f }, { "sharpness", 45.0f }, { "attack", 2.0f }, { "release", 45.0f },
+            { "zone_lo", 900.0f }, { "zone_hi", 11000.0f }, { "character", 1.0f }, { "n4_freq", 3600.0f }, { "n4_gain", 3.0f } } },
+        { "Pro · Mezcla: solo el centro",
+          "Trabaja solo en Mid: lima la voz y la caja de una mezcla cerrada sin tocar los lados ni la anchura.",
+          { { "stereo", 2.0f }, { "depth", 4.0f }, { "selectivity", 5.0f }, { "sharpness", 40.0f }, { "attack", 12.0f }, { "release", 140.0f },
+            { "zone_lo", 1200.0f }, { "zone_hi", 9000.0f } } },
+        { "Pro · Mezcla: lados ásperos",
+          "Solo Side: platos, reverbs y sintes abiertos que cansan. El centro queda intacto.",
+          { { "stereo", 3.0f }, { "depth", 6.0f }, { "selectivity", 4.0f }, { "sharpness", 50.0f }, { "attack", 5.0f }, { "release", 90.0f },
+            { "zone_lo", 2500.0f }, { "zone_hi", 16000.0f } } },
+        { "Pro · Máster M/S transparente",
+          "Mid y Side por separado, muy poca profundidad y tiempos lentos. La delta tiene que sonar casi a nada.",
+          { { "stereo", 1.0f }, { "depth", 2.0f }, { "selectivity", 7.0f }, { "sharpness", 30.0f }, { "attack", 25.0f }, { "release", 250.0f },
+            { "zone_lo", 120.0f }, { "zone_hi", 18000.0f } } },
+        { "Pro · Música bajo voz: solo lados libres",
+          "Con la voz en la llave: abre hueco en el centro de la música y deja los lados enteros. Necesita la llave conectada.",
+          { { "stereo", 2.0f }, { "detection", 1.0f }, { "depth", 8.0f }, { "selectivity", 1.5f }, { "sharpness", 25.0f }, { "attack", 8.0f },
+            { "release", 180.0f }, { "zone_lo", 250.0f }, { "zone_hi", 7000.0f } } },
+    };
+    list.insert (list.end(), pro.begin(), pro.end());
+    return list;
+    }();
     return p;
 }
 
@@ -255,6 +292,7 @@ void SmoothProcessor::measure (const juce::AudioBuffer<float>& b, int nc, int n,
 void SmoothProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
     juce::ScopedNoDenormals noDenormals;
+    transport.update (getPlayHead());
     engine.setParams (readParams());
 
     auto main = getBusBuffer (buffer, true, 0);
@@ -295,8 +333,6 @@ void SmoothProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     gainMatch.process (main.getArrayOfWritePointers(), nc, n, state.getRawParameterValue (tx::gainmatch::onId)->load() > 0.5f,
                        juce::roundToInt (state.getRawParameterValue (tx::gainmatch::modeId)->load()),
                        raw.delta->load() > 0.5f);
-    if (! licence->isLicensed())
-        demoGate.apply (main, nc, getSampleRate());
     outVu = vu (main, vuOut);
     measure (main, nc, n, rmsOut, outPeakDb, outRmsDb);
 
@@ -316,6 +352,7 @@ void SmoothProcessor::getStateInformation (juce::MemoryBlock& destData)
     s.setProperty ("uiTab", uiTab, nullptr);
     s.setProperty ("asSource", assistant.sourceId, nullptr);
     s.setProperty ("asObjective", assistant.objectiveId, nullptr);
+    ab.save (s);
     if (auto xml = s.createXml())
         copyXmlToBinary (*xml, destData);
 }
@@ -326,6 +363,7 @@ void SmoothProcessor::setStateInformation (const void* data, int sizeInBytes)
         if (xml->hasTagName (state.state.getType()))
         {
             auto s = juce::ValueTree::fromXml (*xml);
+            ab.load (s);
             uiScale = (float) s.getProperty ("uiScale", 1.0f);
             uiTab = juce::jlimit (0, 2, (int) s.getProperty ("uiTab", 0));
             assistant.sourceId = s.getProperty ("asSource", assistant.sourceId).toString();

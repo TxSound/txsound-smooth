@@ -13,6 +13,8 @@
 #include "ui/LicenceWindow.h"
 #include "ui/LicenceFooter.h"
 #include "ui/GainMatchBar.h"
+#include "ui/ABBar.h"
+#include "ui/EditionLayer.h"
 #include <map>
 #include "ui/Logo.h"
 
@@ -21,7 +23,7 @@ class SmoothPanel : public juce::Component, private juce::Timer
 {
 public:
     static constexpr int footerHeight = tx::LicenceFooter::preferredHeight;
-    static constexpr int designWidth = 1280, designHeight = 840 + footerHeight;
+    static constexpr int designWidth = 1280, designHeight = 840 + footerHeight + tx::EditionLayer::stripHeight;
 
     explicit SmoothPanel (SmoothProcessor&);
     ~SmoothPanel() override;
@@ -79,6 +81,8 @@ private:
     // Pie de ventana con el estado de la licencia (comun a la suite)
     tx::LicenceFooter footer { *proc.licence, [this] { tx::styleLicenceButton (licenceButton, *proc.licence); resized(); } };
     tx::GainMatchBar gainMatchBar { proc.state, proc.gainMatch };
+    tx::ABBar abBar { proc.ab };          // solo Pro
+    tx::EditionLayer edition { *this, *proc.licence, proc.transport, proc.getName() };   // franja EDU, bloqueo y cartel: el ultimo
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SmoothPanel)
 };

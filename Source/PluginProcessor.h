@@ -2,8 +2,9 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "dsp/Smooth.h"
-#include "dsp/DemoGate.h"
+#include "dsp/TransportWatch.h"
 #include "dsp/GainMatch.h"
+#include "state/ABCompare.h"
 #include "assistant/AssistantEngine.h"
 #include "licensing/License.h"
 #include "TxEdition.h"   // edicion educativa o Pro (TXSOUND_PRO)
@@ -68,10 +69,10 @@ public:
     juce::AudioProcessorValueTreeState state;
     juce::SharedResourcePointer<SmoothLicence> licence;
 
-    /** Texto para el pie de ventana: cuenta atras de la gracia o aviso de los huecos. */
     tx::GainMatch gainMatch;      // compensacion de ganancia (mando en el pie de la ventana)
+    tx::TransportWatch transport;  // para no ensenar carteles mientras suena
+    tx::ABCompare ab { *this, gainMatch };   // comparar A y B (Pro)
 
-    juce::String demoStatusText() const { return licence->isLicensed() ? juce::String() : demoGate.statusText(); }
 
     txsm::Engine engine;
     txsm::AssistantEngine assistant;
@@ -99,7 +100,6 @@ private:
         std::atomic<float>* freq[txsm::kNodes] {}, *gain[txsm::kNodes] {}, *q[txsm::kNodes] {};
     } raw;
 
-    tx::DemoGate demoGate;
     double vuIn = 0.0, vuOut = 0.0, vuCoef = 0.0;
     double rmsIn[2] {}, rmsOut[2] {};
     void measure (const juce::AudioBuffer<float>& b, int nc, int n, double* rmsState,

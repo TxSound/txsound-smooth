@@ -79,6 +79,7 @@ juce::Point<float> SpectrumView::nodePos (int i) const
 
 int SpectrumView::hitNode (juce::Point<float> p) const
 {
+    if (! tx::kPro) return -1;          // la curva de enfasis se ve y actua en las dos ediciones; se edita en la Pro
     int best = -1;
     float bd = 11.0f;
     for (int i = 0; i < txsm::kNodes; ++i)

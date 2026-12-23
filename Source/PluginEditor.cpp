@@ -68,7 +68,7 @@ SmoothPanel::SmoothPanel (SmoothProcessor& p)
     addAndMakeVisible (footer);
     gainMatchBar.setComponentID ("gain_match");
     addAndMakeVisible (gainMatchBar);
-    footer.setDemoStatusText ([this] { return proc.demoStatusText(); });
+    if (tx::kPro) addAndMakeVisible (abBar);
 
     // Vistas
     spectrum.onHelp = [this] (const juce::String& id) { showHelpFor (id); };
@@ -112,6 +112,12 @@ SmoothPanel::SmoothPanel (SmoothProcessor& p)
     for (auto* c : getChildren())
         if (c != &spectrum)
             c->addMouseListener (this, true);
+
+    addAndMakeVisible (edition);
+    edition.allow ({ &footer, &licenceButton, &aboutButton, &helpText, &tabButtons[0], &tabButtons[1], &tabButtons[2], &doctor });
+    edition.proOnly ({ &stereoBox, &detectionBox, knobs["link"].get() });       // en la EDU: L/R enlazado y deteccion interna
+    edition.onHover = [this] (const juce::MouseEvent& e) { mouseEnter (e); };
+    edition.onActivate = [this] { licenceButton.triggerClick(); };
 
     setSize (designWidth, designHeight);
     setTab (proc.uiTab);
@@ -195,7 +201,7 @@ void SmoothPanel::paint (juce::Graphics& g)
     g.setGradientFill (juce::ColourGradient (txui::bgTop, 0, 0, txui::bgBottom, 0, (float) getHeight(), false));
     g.fillAll();
 
-    logo.draw (g, { 16.0f, 11.0f, 42.0f, 42.0f });
+    logo.draw (g, { 16.0f, 11.0f + tx::EditionLayer::stripHeight, 42.0f, 42.0f });
     g.setColour (txui::text);
     g.setFont (juce::FontOptions (22.0f, juce::Font::bold));
     const int titleEnd = tx::drawHeaderTitle (g, proc.getName(), headerArea.withTrimmedLeft (58).withWidth (230));
@@ -237,8 +243,11 @@ void SmoothPanel::layoutKnobs (juce::Rectangle<int> area, std::initializer_list<
 void SmoothPanel::resized()
 {
     auto full = getLocalBounds();
+    edition.setBounds (full);
+    full.removeFromTop (tx::EditionLayer::stripHeight);
     auto foot = full.removeFromBottom (footerHeight);
     gainMatchBar.setBounds (foot.removeFromLeft (tx::GainMatchBar::preferredWidth));
+    if (tx::kPro) abBar.setBounds (foot.removeFromLeft (tx::ABBar::preferredWidth));
     footer.setBounds (foot);
     auto r = full.reduced (12, 8);
     headerArea = r.removeFromTop (44);
@@ -426,11 +435,11 @@ SmoothEditor::SmoothEditor (SmoothProcessor& p)
     : AudioProcessorEditor (p), proc (p), panel (p)
 {
     addAndMakeVisible (panel);
+    const float s = juce::jlimit (0.5f, 2.0f, proc.uiScale);       // antes de los limites: al ponerlos se llama a resized(), que lo cambia
     setResizable (true, true);
     getConstrainer()->setFixedAspectRatio ((double) SmoothPanel::designWidth / SmoothPanel::designHeight);
     setResizeLimits (SmoothPanel::designWidth / 2, SmoothPanel::designHeight / 2,
                      SmoothPanel::designWidth * 2, SmoothPanel::designHeight * 2);
-    const float s = juce::jlimit (0.5f, 2.0f, proc.uiScale);
     setSize (juce::roundToInt (SmoothPanel::designWidth * s), juce::roundToInt (SmoothPanel::designHeight * s));
 }
 

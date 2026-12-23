@@ -26,7 +26,7 @@
   "licence": {
    "title": "Licencia",
    "what": "Muestra el ID de este equipo y permite pegar o cargar la licencia de TxSound.",
-   "why": "Sin licencia, el plugin funciona entero pero cada 10 segundos mete un ruido breve (modo demo)."
+   "why": "Sin licencia, el plugin funciona completo durante 30 días. Después sigue sonando con los ajustes guardados en la sesión, pero no se pueden cambiar. Nunca mete ruido ni silencio."
   },
   "tab_process": {
    "title": "Proceso",
