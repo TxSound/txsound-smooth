@@ -49,3 +49,7 @@ En local: `cmake -B build -DJUCE_DIR=/ruta/a/JUCE && cmake --build build`. Captu
 
 `common/` es el submódulo **txsound-common**, rama `smooth` (licencias-kit + analizador + «Sobre estos
 plugins» + «Aprender»).
+
+## Bypass
+
+El botón **Bypass**, abajo a la izquierda de la ventana, deja pasar la entrada tal cual, con el mismo retraso que declara el plugin y sin clics al ponerlo y quitarlo. Se guarda con la sesión y se puede automatizar. Va aparte del bypass de la ranura del programa, que sigue funcionando como siempre.

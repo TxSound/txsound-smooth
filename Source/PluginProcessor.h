@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "dsp/Smooth.h"
 #include "dsp/TransportWatch.h"
+#include "ui/GainMatchBar.h"
 #include "dsp/GainMatch.h"
 #include "state/ABCompare.h"
 #include "assistant/AssistantEngine.h"

@@ -261,6 +261,7 @@ void SmoothProcessor::prepareToPlay (double sampleRate, int)
     assistant.prepare (sampleRate, nc);
     latencySamples = engine.getLatency();
     setLatencySamples (engine.getLatency());
+    gainMatch.setBypass (state.getRawParameterValue (tx::gainmatch::bypassId));
     gainMatch.prepare (sampleRate, nc, engine.getLatency());
     vuCoef = std::exp (-1.0 / (0.3 * sampleRate));
     vuIn = vuOut = 0.0;
