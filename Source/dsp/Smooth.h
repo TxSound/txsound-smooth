@@ -143,7 +143,7 @@ private:
 
     std::vector<Cpx> spec[maxChannels], work;
     std::vector<float> power[maxChannels], keyPower, target[maxChannels], smoothRed[maxChannels], tmp, tmp2, fine, exc;
-    float attCoef = 0.0f, relCoef = 0.0f, outGain = 1.0f;
+    float attCoef = 0.0f, relCoef = 0.0f, outGain = 1.0f, outNow = 1.0f, outCoef = 1.0f;
 
     // Pantalla
     std::vector<int> dispLo, dispHi;

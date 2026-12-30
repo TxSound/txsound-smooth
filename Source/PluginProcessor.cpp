@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "dsp/Sanear.h"
 #include "ui/GainMatchBar.h"
 #include "ui/Text.h"
 
@@ -293,6 +294,7 @@ void SmoothProcessor::measure (const juce::AudioBuffer<float>& b, int nc, int n,
 void SmoothProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
     juce::ScopedNoDenormals noDenormals;
+    tx::sanear (buffer.getArrayOfWritePointers(), buffer.getNumChannels(), buffer.getNumSamples());
     transport.update (getPlayHead());
     engine.setParams (readParams());
 

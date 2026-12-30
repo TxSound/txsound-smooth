@@ -263,6 +263,7 @@ void Engine::reset()
     std::fill (keyBuf.begin(), keyBuf.end(), 0.0f);
     pos = 0;
     dryPos = 0;
+    outNow = outGain;
     meanReductionDb = 0.0f;
     maxReductionDb = 0.0f;
 }
@@ -283,6 +284,7 @@ void Engine::setParams (const Params& p)
     attCoef = (float) (1.0 - std::exp (-hopT / std::max (1e-4, params.attackMs * 0.001)));
     relCoef = (float) (1.0 - std::exp (-hopT / std::max (1e-4, params.releaseMs * 0.001)));
     outGain = std::pow (10.0f, params.outputDb / 20.0f);
+    outCoef = (float) (1.0 - std::exp (-1.0 / (0.005 * sr)));
 }
 
 void Engine::computeReduction (const float* pw, float* out)
@@ -349,13 +351,18 @@ void Engine::process (float* const* io, int nc, const float* const* key, int num
         float wet[2] = { wa, wb };
         if (ms) { wet[0] = wa + wb; wet[1] = wa - wb; }
 
+        if (outNow != outGain)      // el mando de salida llega en unos ms, sin escalon
+        {
+            outNow += (outGain - outNow) * outCoef;
+            if (std::abs (outGain - outNow) < 1.0e-5f * outGain) outNow = outGain;
+        }
         for (int c = 0; c < nc; ++c)
         {
             const float dry = dryRing[c][(size_t) dryPos];
             dryRing[c][(size_t) dryPos] = in[c];
             float y = dry + mix * (wet[c] - dry);
             if (params.delta) y = dry - y;
-            io[c][i] = y * outGain;
+            io[c][i] = y * outNow;
         }
         dryPos = dryPos + 1 == N ? 0 : dryPos + 1;
 
